@@ -661,3 +661,10 @@ body {
     body { background: #fff !important; }
     .iso-staff-content { padding: 0 !important; }
 }
+
+/* Form control polish */
+.form-select {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+}
