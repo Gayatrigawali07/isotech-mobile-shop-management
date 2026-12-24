@@ -1,0 +1,71 @@
+@model IsoTech.Web.ViewModels.RegisterViewModel
+@{
+    ViewData["Title"] = "Create IsoTech Account";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <div class="text-center mb-4">
+                    <span class="iso-brand-icon mb-2" style="width:48px;height:48px;">
+                        <i class="bi bi-hexagon-fill text-warning fs-4"></i>
+                    </span>
+                    <h4 class="fw-bold mb-1" style="color:var(--iso-navy);">Create Your IsoTech Account</h4>
+                    <p class="text-muted small">Join IsoTech for faster checkout, saved wishlist, and order tracking</p>
+                </div>
+
+                <form asp-action="Register" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="FullName" class="form-label fw-semibold small"></label>
+                        <input asp-for="FullName" class="form-control rounded-3" placeholder="e.g. Ananya Joshi" />
+                        <span asp-validation-for="FullName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label asp-for="Username" class="form-label fw-semibold small"></label>
+                            <input asp-for="Username" class="form-control rounded-3" placeholder="ananya" />
+                            <span asp-validation-for="Username" class="text-danger small"></span>
+                        </div>
+                        <div class="col-6">
+                            <label asp-for="Phone" class="form-label fw-semibold small"></label>
+                            <input asp-for="Phone" class="form-control rounded-3" placeholder="+91 98..." />
+                            <span asp-validation-for="Phone" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label fw-semibold small"></label>
+                        <input asp-for="Email" class="form-control rounded-3" placeholder="you@example.com" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-2 mb-4">
+                        <div class="col-6">
+                            <label asp-for="Password" class="form-label fw-semibold small"></label>
+                            <input asp-for="Password" class="form-control rounded-3" placeholder="Min 6 chars" />
+                            <span asp-validation-for="Password" class="text-danger small"></span>
+                        </div>
+                        <div class="col-6">
+                            <label asp-for="ConfirmPassword" class="form-label fw-semibold small"></label>
+                            <input asp-for="ConfirmPassword" class="form-control rounded-3" placeholder="Repeat password" />
+                            <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn iso-btn-navy w-100 py-2">
+                        <i class="bi bi-person-plus me-1"></i> Register Account
+                    </button>
+                </form>
+
+                <div class="text-center mt-3 small">
+                    Already have an account? <a asp-action="Login" class="fw-semibold text-decoration-none">Sign In</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

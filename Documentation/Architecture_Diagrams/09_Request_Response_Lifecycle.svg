@@ -1,0 +1,13 @@
+<svg viewBox="0 0 860 180" width="100%" xmlns="http://www.w3.org/2000/svg" style="background:#fdfbf7;border:1.5px solid #d4af37;border-radius:10px;font-family:Segoe UI,Arial,sans-serif;">
+  <defs><marker id="arr9" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#1b365d"/></marker></defs>
+  <rect x="0" y="0" width="860" height="36" fill="#1b365d"/><text x="430" y="23" text-anchor="middle" fill="#f5d061" font-size="14" font-weight="bold">9. ASP.NET Core Middleware Request &amp; Response Lifecycle (Program.cs)</text>
+  <rect x="20" y="70" width="115" height="65" rx="6" fill="#ede9fe" stroke="#5b4cc4"/><text x="77" y="100" text-anchor="middle" fill="#1b365d" font-size="10" font-weight="bold">1. Kestrel</text><text x="77" y="118" text-anchor="middle" fill="#334155" font-size="9">HTTP Request</text>
+  <line x1="135" y1="102" x2="155" y2="102" stroke="#1b365d" stroke-width="2" marker-end="url(#arr9)"/>
+  <rect x="160" y="70" width="125" height="65" rx="6" fill="#e8f0fe" stroke="#1b365d"/><text x="222" y="100" text-anchor="middle" fill="#1b365d" font-size="10" font-weight="bold">2. Static/Routing</text><text x="222" y="118" text-anchor="middle" fill="#334155" font-size="9">Matches Route</text>
+  <line x1="285" y1="102" x2="305" y2="102" stroke="#1b365d" stroke-width="2" marker-end="url(#arr9)"/>
+  <rect x="310" y="70" width="130" height="65" rx="6" fill="#fffbeb" stroke="#d4af37"/><text x="375" y="100" text-anchor="middle" fill="#1b365d" font-size="10" font-weight="bold">3. Session+Auth</text><text x="375" y="118" text-anchor="middle" fill="#334155" font-size="9">Cookie &amp; Role Check</text>
+  <line x1="440" y1="102" x2="460" y2="102" stroke="#1b365d" stroke-width="2" marker-end="url(#arr9)"/>
+  <rect x="465" y="70" width="130" height="65" rx="6" fill="#e8f0fe" stroke="#1b365d"/><text x="530" y="100" text-anchor="middle" fill="#1b365d" font-size="10" font-weight="bold">4. Controller+DI</text><text x="530" y="118" text-anchor="middle" fill="#334155" font-size="9">Services + EF Core</text>
+  <line x1="595" y1="102" x2="615" y2="102" stroke="#1b365d" stroke-width="2" marker-end="url(#arr9)"/>
+  <rect x="620" y="70" width="215" height="65" rx="6" fill="#1b365d"/><text x="727" y="100" text-anchor="middle" fill="#f5d061" font-size="10" font-weight="bold">5. Razor View / JSON Response</text><text x="727" y="118" text-anchor="middle" fill="#ffffff" font-size="9">HTML / PDF / CSV to Browser</text>
+</svg>

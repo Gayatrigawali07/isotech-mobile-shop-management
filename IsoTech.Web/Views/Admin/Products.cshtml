@@ -1,0 +1,63 @@
+@model List<IsoTech.Web.Models.Product>
+@{
+    ViewData["Title"] = "Manage Products";
+}
+<partial name="_DashboardNav" />
+
+<div class="container pb-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h4 class="fw-bold mb-0" style="color:var(--iso-navy);">Manage IsoTech Products</h4>
+        <div class="d-flex gap-2">
+            <form method="get" class="d-flex gap-1">
+                <input type="text" name="q" value="@ViewBag.Query" class="form-control form-control-sm" placeholder="Search SKU or name..." />
+                <button type="submit" class="btn btn-sm btn-outline-secondary">Search</button>
+            </form>
+            <a asp-action="CreateProduct" class="btn iso-btn-navy btn-sm"><i class="bi bi-plus-lg me-1"></i>Add Product</a>
+        </div>
+    </div>
+
+    <div class="bg-white border rounded-4 p-3 shadow-sm table-responsive">
+        <table class="table table-hover align-middle small mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Image</th>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Purchase</th>
+                    <th>Selling</th>
+                    <th>Stock</th>
+                    <th>Section</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    <tr class="@(p.IsActive ? "" : "opacity-50")">
+                        <td><img src="@p.ImageUrl" alt="@p.Name" class="rounded-2" style="width:44px;height:44px;object-fit:cover;" /></td>
+                        <td>
+                            <div class="fw-bold">@p.Name</div>
+                            <div class="text-muted">@p.Brand | @p.SKU</div>
+                        </td>
+                        <td>@p.Category?.Name</td>
+                        <td>₹@p.PurchasePrice.ToString("N0")</td>
+                        <td class="fw-bold">₹@p.SellingPrice.ToString("N0")</td>
+                        <td>
+                            <span class="badge @(p.AvailableQuantity <= p.MinimumStockLevel ? "bg-danger" : "bg-success")">@p.AvailableQuantity</span>
+                        </td>
+                        <td><span class="badge bg-light text-dark border">@p.SectionTag</span></td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <a asp-action="EditProduct" asp-route-id="@p.ProductId" class="btn btn-sm btn-outline-primary">Edit</a>
+                                <form asp-action="DeleteProduct" asp-route-id="@p.ProductId" method="post" onsubmit="return confirm('Delete or deactivate this product?');">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

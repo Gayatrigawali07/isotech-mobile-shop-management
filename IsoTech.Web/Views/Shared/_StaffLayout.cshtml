@@ -1,0 +1,193 @@
+@using IsoTech.Web.Data
+@using Microsoft.EntityFrameworkCore
+@inject ApplicationDbContext DbContext
+@{
+    string ctrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    string act = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    string roleLabel = User.IsInRole("Admin") ? "Admin" : User.IsInRole("InventoryManager") ? "Inventory Manager" : "Billing Staff";
+    string roleBadgeClass = User.IsInRole("Admin") ? "bg-warning text-dark" : User.IsInRole("InventoryManager") ? "bg-success text-white" : "bg-info text-dark";
+    var lowStockAlerts = await DbContext.Products
+        .Where(p => p.IsActive && p.AvailableQuantity <= p.MinimumStockLevel)
+        .OrderBy(p => p.AvailableQuantity)
+        .Take(6)
+        .ToListAsync();
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - IsoTech Staff Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/isotech.css" asp-append-version="true" />
+</head>
+<body style="background:#f3f6fb;">
+
+<div class="d-flex min-vh-100">
+    <!-- Desktop Left Navy Sidebar -->
+    <aside class="iso-staff-sidebar d-none d-lg-flex flex-column justify-content-between no-print">
+        <div>
+            <a asp-controller="Home" asp-action="Index" class="d-inline-flex align-items-center bg-white px-3 py-2 rounded-3 mb-4 text-decoration-none w-100 justify-content-center shadow-sm">
+                <partial name="_IsoTechLogo" />
+            </a>
+
+            <div class="small text-uppercase fw-bold text-white-50 px-2 mb-2" style="font-size:10px;letter-spacing:0.8px;">
+                @roleLabel Menu
+            </div>
+
+            @if (User.IsInRole("Admin"))
+            {
+                <a asp-controller="Admin" asp-action="Index" class="iso-staff-link @(ctrl == "Admin" && act == "Index" ? "active" : "")"><i class="bi bi-speedometer2"></i> Admin Dashboard</a>
+                <a asp-controller="Admin" asp-action="Products" class="iso-staff-link @(ctrl == "Admin" && (act == "Products" || act == "CreateProduct" || act == "EditProduct") ? "active" : "")"><i class="bi bi-phone"></i> Manage Products</a>
+                <a asp-controller="Admin" asp-action="Employees" class="iso-staff-link @(ctrl == "Admin" && act == "Employees" ? "active" : "")"><i class="bi bi-people"></i> Manage Employees</a>
+                <a asp-controller="Admin" asp-action="Categories" class="iso-staff-link @(ctrl == "Admin" && act == "Categories" ? "active" : "")"><i class="bi bi-grid"></i> Categories</a>
+                <a asp-controller="Admin" asp-action="GSTSettings" class="iso-staff-link @(ctrl == "Admin" && act == "GSTSettings" ? "active" : "")"><i class="bi bi-percent"></i> GST Settings</a>
+                <a asp-controller="Admin" asp-action="Reports" class="iso-staff-link @(ctrl == "Admin" && act == "Reports" ? "active" : "")"><i class="bi bi-graph-up-arrow"></i> View Sales Reports</a>
+                <hr class="border-light border-opacity-10 my-2" />
+            }
+
+            @if (User.IsInRole("Admin") || User.IsInRole("InventoryManager"))
+            {
+                <a asp-controller="Inventory" asp-action="Index" class="iso-staff-link @(ctrl == "Inventory" && act == "Index" ? "active" : "")"><i class="bi bi-boxes"></i> Inventory Dashboard</a>
+                <a asp-controller="Inventory" asp-action="ManageStock" class="iso-staff-link @(ctrl == "Inventory" && act == "ManageStock" ? "active" : "")"><i class="bi bi-arrow-left-right"></i> Stock Management</a>
+                <a asp-controller="Inventory" asp-action="History" class="iso-staff-link @(ctrl == "Inventory" && act == "History" ? "active" : "")"><i class="bi bi-activity"></i> Real-Time Tracking</a>
+            }
+
+            @if (User.IsInRole("Admin") || User.IsInRole("BillingStaff"))
+            {
+                <a asp-controller="Billing" asp-action="Index" class="iso-staff-link @(ctrl == "Billing" && act == "Index" ? "active" : "")"><i class="bi bi-receipt"></i> POS Billing</a>
+                <a asp-controller="Billing" asp-action="Customers" class="iso-staff-link @(ctrl == "Billing" && (act == "Customers" || act == "CustomerHistory") ? "active" : "")"><i class="bi bi-person-lines-fill"></i> Customer Records</a>
+            }
+        </div>
+
+        <div>
+            <hr class="border-light border-opacity-10 my-3" />
+            <a asp-controller="Home" asp-action="Index" class="iso-staff-link"><i class="bi bi-shop"></i> Public Storefront</a>
+            <form asp-controller="Auth" asp-action="Logout" method="post">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="iso-staff-link w-100 border-0 bg-transparent text-start text-warning">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Mobile Drawer Sidebar -->
+    <div class="offcanvas offcanvas-start text-white no-print" tabindex="-1" id="staffDrawer" style="background:#0f253c;width:265px;">
+        <div class="offcanvas-header">
+            <div class="bg-white px-3 py-1 rounded-3"><partial name="_IsoTechLogo" /></div>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body d-flex flex-column justify-content-between">
+            <div>
+                @if (User.IsInRole("Admin"))
+                {
+                    <a asp-controller="Admin" asp-action="Index" class="iso-staff-link"><i class="bi bi-speedometer2"></i> Admin Dashboard</a>
+                    <a asp-controller="Admin" asp-action="Products" class="iso-staff-link"><i class="bi bi-phone"></i> Manage Products</a>
+                    <a asp-controller="Admin" asp-action="Employees" class="iso-staff-link"><i class="bi bi-people"></i> Manage Employees</a>
+                    <a asp-controller="Admin" asp-action="Reports" class="iso-staff-link"><i class="bi bi-graph-up-arrow"></i> Sales Reports</a>
+                }
+                @if (User.IsInRole("Admin") || User.IsInRole("InventoryManager"))
+                {
+                    <a asp-controller="Inventory" asp-action="Index" class="iso-staff-link"><i class="bi bi-boxes"></i> Inventory Dashboard</a>
+                    <a asp-controller="Inventory" asp-action="ManageStock" class="iso-staff-link"><i class="bi bi-arrow-left-right"></i> Stock Management</a>
+                    <a asp-controller="Inventory" asp-action="History" class="iso-staff-link"><i class="bi bi-activity"></i> Real-Time Tracking</a>
+                }
+                @if (User.IsInRole("Admin") || User.IsInRole("BillingStaff"))
+                {
+                    <a asp-controller="Billing" asp-action="Index" class="iso-staff-link"><i class="bi bi-receipt"></i> POS Billing</a>
+                    <a asp-controller="Billing" asp-action="Customers" class="iso-staff-link"><i class="bi bi-person-lines-fill"></i> Customer Records</a>
+                }
+            </div>
+            <div>
+                <a asp-controller="Home" asp-action="Index" class="iso-staff-link"><i class="bi bi-shop"></i> Public Storefront</a>
+                <form asp-controller="Auth" asp-action="Logout" method="post">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="iso-staff-link w-100 border-0 bg-transparent text-start text-warning"><i class="bi bi-box-arrow-right"></i> Logout</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Portal Content -->
+    <div class="flex-grow-1 d-flex flex-column min-width-0">
+        <!-- Top Staff Header Bar -->
+        <header class="bg-white border-bottom px-4 py-3 d-flex justify-content-between align-items-center gap-3 no-print shadow-sm">
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-sm btn-outline-secondary d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#staffDrawer">
+                    <i class="bi bi-list fs-5"></i>
+                </button>
+                <h5 class="fw-bold mb-0" style="color:#102a43;">@ViewData["Title"]</h5>
+            </div>
+
+            <div class="d-flex align-items-center gap-3">
+                <!-- Low Stock Notification Bell -->
+                <div class="dropdown">
+                    <button class="btn btn-light border rounded-circle position-relative" type="button" data-bs-toggle="dropdown" title="Low Stock Alerts">
+                        <i class="bi bi-bell"></i>
+                        @if (lowStockAlerts.Any())
+                        {
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size:10px;">
+                                @lowStockAlerts.Count
+                            </span>
+                        }
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-4 p-2" style="min-width:290px;">
+                        <li class="px-2 py-1 small fw-bold text-danger"><i class="bi bi-exclamation-triangle me-1"></i>Low Stock Alerts (@lowStockAlerts.Count)</li>
+                        <li><hr class="dropdown-divider" /></li>
+                        @if (!lowStockAlerts.Any())
+                        {
+                            <li class="px-2 py-2 small text-muted">All stock levels are healthy.</li>
+                        }
+                        else
+                        {
+                            foreach (var item in lowStockAlerts)
+                            {
+                                <li class="px-2 py-1 small d-flex justify-content-between align-items-center">
+                                    <span class="text-truncate me-2" style="max-width:190px;">@item.Name</span>
+                                    <span class="badge @(item.AvailableQuantity == 0 ? "bg-danger" : "bg-warning text-dark")">@item.AvailableQuantity left</span>
+                                </li>
+                            }
+                        }
+                    </ul>
+                </div>
+
+                <!-- User Profile + Role Pill -->
+                <div class="d-flex align-items-center gap-2 bg-light border rounded-pill px-3 py-1">
+                    <span class="rounded-circle bg-primary text-white fw-bold d-inline-flex align-items-center justify-content-center" style="width:26px;height:26px;font-size:12px;">
+                        @(User.Identity?.Name?.Substring(0, 1).ToUpper() ?? "U")
+                    </span>
+                    <span class="small fw-semibold d-none d-sm-inline">@User.Identity?.Name</span>
+                    <span class="badge rounded-pill @roleBadgeClass" style="font-size:11px;">@roleLabel</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="p-4 flex-grow-1">
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show rounded-3 shadow-sm border-0 no-print" role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i>@TempData["Success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show rounded-3 shadow-sm border-0 no-print" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["Error"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            @RenderBody()
+        </main>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/isotech.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

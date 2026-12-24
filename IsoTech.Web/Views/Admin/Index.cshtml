@@ -1,0 +1,162 @@
+@model IsoTech.Web.ViewModels.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+<partial name="_DashboardNav" />
+
+<div class="container pb-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h3 class="fw-bold mb-0" style="color:var(--iso-navy);">IsoTech Admin Dashboard</h3>
+            <p class="text-muted small mb-0">Centralized store overview, revenue analytics, and stock alerts</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-action="CreateProduct" class="btn iso-btn-navy btn-sm"><i class="bi bi-plus-lg me-1"></i>Add Product</a>
+            <a asp-action="Reports" class="btn btn-outline-primary btn-sm rounded-pill px-3 bg-white"><i class="bi bi-graph-up me-1"></i>Sales Reports</a>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-4 col-lg-2">
+            <div class="iso-kpi-card">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="text-muted small fw-medium">Total Products</span>
+                    <span class="iso-kpi-icon bg-primary-subtle text-primary"><i class="bi bi-phone"></i></span>
+                </div>
+                <div class="fs-3 fw-bold text-dark">@Model.TotalProducts</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+            <div class="iso-kpi-card">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="text-muted small fw-medium">Employees</span>
+                    <span class="iso-kpi-icon bg-info-subtle text-info"><i class="bi bi-people"></i></span>
+                </div>
+                <div class="fs-3 fw-bold text-dark">@Model.TotalEmployees</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+            <div class="iso-kpi-card">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="text-muted small fw-medium">Customers</span>
+                    <span class="iso-kpi-icon bg-warning-subtle text-warning"><i class="bi bi-person-check"></i></span>
+                </div>
+                <div class="fs-3 fw-bold text-dark">@Model.TotalCustomers</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+            <div class="iso-kpi-card">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="text-muted small fw-medium">Total Sales</span>
+                    <span class="iso-kpi-icon bg-secondary-subtle text-secondary"><i class="bi bi-receipt"></i></span>
+                </div>
+                <div class="fs-3 fw-bold text-dark">@Model.TotalSalesCount</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+            <div class="iso-kpi-card">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="text-muted small fw-medium">Today's Sales</span>
+                    <span class="iso-kpi-icon bg-success-subtle text-success"><i class="bi bi-cash-coin"></i></span>
+                </div>
+                <div class="fs-5 fw-bold text-success">₹@Model.TodaySalesRevenue.ToString("N0")</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+            <div class="iso-kpi-card">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="text-muted small fw-medium">Total Revenue</span>
+                    <span class="iso-kpi-icon bg-dark text-warning"><i class="bi bi-currency-rupee"></i></span>
+                </div>
+                <div class="fs-5 fw-bold text-dark">₹@Model.TotalRevenue.ToString("N0")</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="bg-white border rounded-4 p-4 shadow-sm mb-4">
+                <h6 class="fw-bold mb-3" style="color:var(--iso-navy);"><i class="bi bi-bar-chart-fill text-primary me-2"></i>Recent Sales Revenue</h6>
+                <canvas id="adminSalesChart" height="120"></canvas>
+            </div>
+
+            <div class="bg-white border rounded-4 p-4 shadow-sm">
+                <h6 class="fw-bold mb-3" style="color:var(--iso-navy);">Recent Transactions</h6>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0 small">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Invoice #</th>
+                                <th>Customer</th>
+                                <th>Date</th>
+                                <th>Total</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var s in Model.RecentTransactions)
+                            {
+                                <tr>
+                                    <td class="fw-bold">@(s.Invoice?.InvoiceNumber ?? s.SaleNumber)</td>
+                                    <td>@s.Customer?.FullName</td>
+                                    <td>@s.SaleDate.ToLocalTime().ToString("dd MMM, hh:mm tt")</td>
+                                    <td class="fw-bold text-success">₹@s.GrandTotal.ToString("N2")</td>
+                                    <td>
+                                        @if (s.Invoice != null)
+                                        {
+                                            <a asp-controller="Billing" asp-action="Invoice" asp-route-id="@s.Invoice.InvoiceId" class="btn btn-sm btn-outline-primary py-0 px-2">View</a>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="bg-white border rounded-4 p-4 shadow-sm h-100">
+                <h6 class="fw-bold mb-3 text-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i>Low Stock Alerts</h6>
+                @if (!Model.LowStockProducts.Any())
+                {
+                    <p class="text-muted small">All products are sufficiently stocked.</p>
+                }
+                else
+                {
+                    <div class="list-group list-group-flush small">
+                        @foreach (var p in Model.LowStockProducts)
+                        {
+                            <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                <div>
+                                    <div class="fw-bold">@p.Name</div>
+                                    <div class="text-muted">SKU: @p.SKU | Min: @p.MinimumStockLevel</div>
+                                </div>
+                                <span class="badge bg-danger-subtle text-danger fs-6">@p.AvailableQuantity</span>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script>
+        const ctx = document.getElementById('adminSalesChart');
+        if (ctx) {
+            const labels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.RecentTransactions.Select(t => t.Invoice?.InvoiceNumber ?? t.SaleNumber).Reverse()));
+            const values = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.RecentTransactions.Select(t => t.GrandTotal).Reverse()));
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels.length ? labels : ['No Sales'],
+                    datasets: [{ label: 'Invoice Total (₹)', data: values.length ? values : [0], backgroundColor: '#163a5f', borderRadius: 6 }]
+                },
+                options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+            });
+        }
+    </script>
+}

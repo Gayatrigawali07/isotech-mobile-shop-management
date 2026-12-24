@@ -1,0 +1,34 @@
+@model IsoTech.Web.Models.GSTSetting
+@{
+    ViewData["Title"] = "GST Settings";
+}
+<partial name="_DashboardNav" />
+
+<div class="container pb-5">
+    <div class="bg-white border rounded-4 p-4 shadow-sm mx-auto" style="max-width:540px;">
+        <h4 class="fw-bold mb-2" style="color:var(--iso-navy);">Configurable GST Tax Rates</h4>
+        <p class="text-muted small mb-4">Billing Staff invoices automatically calculate CGST, SGST, or IGST using these active rates.</p>
+        <form asp-action="GSTSettings" method="post">
+            @Html.AntiForgeryToken()
+            <div class="mb-3">
+                <label asp-for="SettingName" class="form-label small fw-semibold"></label>
+                <input asp-for="SettingName" class="form-control" required />
+            </div>
+            <div class="row g-3 mb-4">
+                <div class="col-4">
+                    <label asp-for="CGSTRate" class="form-label small fw-semibold">CGST (%)</label>
+                    <input asp-for="CGSTRate" type="number" step="0.01" class="form-control" required />
+                </div>
+                <div class="col-4">
+                    <label asp-for="SGSTRate" class="form-label small fw-semibold">SGST (%)</label>
+                    <input asp-for="SGSTRate" type="number" step="0.01" class="form-control" required />
+                </div>
+                <div class="col-4">
+                    <label asp-for="IGSTRate" class="form-label small fw-semibold">IGST (%)</label>
+                    <input asp-for="IGSTRate" type="number" step="0.01" class="form-control" required />
+                </div>
+            </div>
+            <button type="submit" class="btn iso-btn-navy">Update GST Rates</button>
+        </form>
+    </div>
+</div>

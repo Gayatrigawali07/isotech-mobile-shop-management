@@ -1,0 +1,27 @@
+<svg viewBox="0 0 860 320" width="100%" xmlns="http://www.w3.org/2000/svg" style="background:#fdfbf7;border:1.5px solid #d4af37;border-radius:10px;font-family:Segoe UI,Arial,sans-serif;">
+  <defs><marker id="arr1" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#d4af37"/></marker></defs>
+  <rect x="0" y="0" width="860" height="36" fill="#1b365d"/><text x="430" y="23" text-anchor="middle" fill="#f5d061" font-size="14" font-weight="bold">1. IsoTech Complete System Architecture (Three-Tier ASP.NET Core MVC)</text>
+  <rect x="25" y="65" width="220" height="225" rx="10" fill="#ede9fe" stroke="#5b4cc4" stroke-width="2"/>
+  <text x="135" y="92" text-anchor="middle" fill="#1b365d" font-size="13" font-weight="bold">Presentation Tier</text>
+  <text x="135" y="118" text-anchor="middle" fill="#334155" font-size="11">Razor Views (.cshtml)</text>
+  <text x="135" y="140" text-anchor="middle" fill="#334155" font-size="11">Bootstrap 5.3 + isotech.css</text>
+  <text x="135" y="162" text-anchor="middle" fill="#334155" font-size="11">isotech.js (AJAX + Toasts)</text>
+  <text x="135" y="184" text-anchor="middle" fill="#334155" font-size="11">Chart.js + 5s Live Polling</text>
+  <text x="135" y="218" text-anchor="middle" fill="#5b4cc4" font-size="10" font-weight="bold">Storefront + Staff Portal UI</text>
+  <line x1="245" y1="175" x2="310" y2="175" stroke="#d4af37" stroke-width="3" marker-end="url(#arr1)"/>
+  <rect x="318" y="65" width="235" height="225" rx="10" fill="#e8f0fe" stroke="#1b365d" stroke-width="2"/>
+  <text x="435" y="92" text-anchor="middle" fill="#1b365d" font-size="13" font-weight="bold">Application &amp; Service Tier</text>
+  <text x="435" y="118" text-anchor="middle" fill="#334155" font-size="11">6 MVC Controllers</text>
+  <text x="435" y="140" text-anchor="middle" fill="#334155" font-size="11">Cookie Auth + BCrypt + RBAC</text>
+  <text x="435" y="162" text-anchor="middle" fill="#334155" font-size="11">BillingService (ACID Tx)</text>
+  <text x="435" y="184" text-anchor="middle" fill="#334155" font-size="11">InventoryService &amp; ReportService</text>
+  <text x="435" y="218" text-anchor="middle" fill="#1b365d" font-size="10" font-weight="bold">ASP.NET Core 9.0 + DI Container</text>
+  <line x1="553" y1="175" x2="618" y2="175" stroke="#d4af37" stroke-width="3" marker-end="url(#arr1)"/>
+  <rect x="626" y="65" width="210" height="225" rx="10" fill="#fffbeb" stroke="#d4af37" stroke-width="2"/>
+  <text x="731" y="92" text-anchor="middle" fill="#1b365d" font-size="13" font-weight="bold">Data &amp; Persistence Tier</text>
+  <text x="731" y="118" text-anchor="middle" fill="#334155" font-size="11">EF Core 9.0 ORM</text>
+  <text x="731" y="140" text-anchor="middle" fill="#334155" font-size="11">ApplicationDbContext</text>
+  <text x="731" y="162" text-anchor="middle" fill="#334155" font-size="11">SQL Server LocalDB</text>
+  <text x="731" y="184" text-anchor="middle" fill="#334155" font-size="11">IsoTechMobileShopDb (14 Tables)</text>
+  <text x="731" y="218" text-anchor="middle" fill="#92400e" font-size="10" font-weight="bold">Trusted_Connection + Migrations</text>
+</svg>

@@ -1,0 +1,58 @@
+@model IsoTech.Web.Models.Invoice?
+@{
+    ViewData["Title"] = "Track Order";
+}
+<div class="container py-5">
+    <div class="bg-white border rounded-4 p-4 p-md-5 shadow-sm mx-auto" style="max-width:760px;">
+        <div class="text-center mb-4">
+            <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 mb-2">Live Order &amp; Invoice Verification</span>
+            <h3 class="fw-bold mb-1" style="color:var(--iso-navy);">Track Your IsoTech Order</h3>
+            <p class="text-muted small mb-0">Enter your IsoTech Invoice Number (e.g. <code>INV-ISO-20261216-0001</code>)</p>
+        </div>
+
+        <form asp-action="TrackOrder" method="get" class="d-flex gap-2 mb-4">
+            <input type="text" name="invoiceNumber" value="@ViewBag.InvoiceNumber" class="form-control rounded-pill px-4" placeholder="Enter Invoice Number (INV-ISO-...)" required />
+            <button type="submit" class="btn iso-btn-navy px-4">Track</button>
+        </form>
+
+        @if (ViewBag.InvoiceNumber != null && Model == null)
+        {
+            <div class="alert alert-warning rounded-3">No invoice found matching <strong>@ViewBag.InvoiceNumber</strong>.</div>
+        }
+        else if (Model != null)
+        {
+            <div class="row text-center g-2 mb-4">
+                <div class="col-3"><div class="p-2 rounded-3 bg-success-subtle text-success small fw-bold"><i class="bi bi-check-circle-fill d-block fs-5"></i>Order Placed</div></div>
+                <div class="col-3"><div class="p-2 rounded-3 bg-success-subtle text-success small fw-bold"><i class="bi bi-receipt d-block fs-5"></i>Invoice Issued</div></div>
+                <div class="col-3"><div class="p-2 rounded-3 bg-success-subtle text-success small fw-bold"><i class="bi bi-shield-check d-block fs-5"></i>GST Verified</div></div>
+                <div class="col-3"><div class="p-2 rounded-3 bg-primary-subtle text-primary small fw-bold"><i class="bi bi-box-seam d-block fs-5"></i>@Model.Status</div></div>
+            </div>
+
+            <div class="border rounded-4 p-4 bg-light">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="fw-bold mb-0">Invoice: @Model.InvoiceNumber</h6>
+                    <span class="badge bg-success rounded-pill px-3">@Model.Status</span>
+                </div>
+                <div class="small text-muted mb-3">
+                    Customer: <strong>@Model.CustomerName</strong> &middot; Date: @Model.IssuedDate.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")
+                </div>
+                @if (Model.Sale?.SaleDetails != null)
+                {
+                    <ul class="list-group list-group-flush small mb-3">
+                        @foreach (var item in Model.Sale.SaleDetails)
+                        {
+                            <li class="list-group-item d-flex justify-content-between bg-transparent px-0">
+                                <span>@item.Product?.Name &times; @item.Quantity</span>
+                                <span class="fw-bold">₹@item.LineTotal.ToString("N2")</span>
+                            </li>
+                        }
+                    </ul>
+                    <div class="d-flex justify-content-between border-top pt-2 fw-bold">
+                        <span>Grand Total (incl. GST)</span>
+                        <span class="text-success fs-5">₹@Model.Sale.GrandTotal.ToString("N2")</span>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>

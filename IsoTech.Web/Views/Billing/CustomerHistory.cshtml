@@ -1,0 +1,36 @@
+@model IsoTech.Web.Models.Customer
+@{
+    ViewData["Title"] = "Customer History";
+}
+<partial name="_DashboardNav" />
+
+<div class="container pb-5">
+    <div class="bg-white border rounded-4 p-4 shadow-sm mb-4">
+        <h4 class="fw-bold mb-1" style="color:var(--iso-navy);">@Model.FullName</h4>
+        <p class="text-muted small mb-0">Phone: @Model.Phone | Email: @Model.Email | Address: @Model.Address, @Model.City, @Model.State</p>
+    </div>
+
+    <div class="bg-white border rounded-4 p-3 shadow-sm table-responsive">
+        <h6 class="fw-bold mb-3">Purchase History</h6>
+        <table class="table table-sm align-middle small mb-0">
+            <thead class="table-light"><tr><th>Invoice #</th><th>Date</th><th>Items</th><th>Grand Total</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var s in Model.Sales.OrderByDescending(x => x.SaleDate))
+                {
+                    <tr>
+                        <td class="fw-bold">@(s.Invoice?.InvoiceNumber ?? s.SaleNumber)</td>
+                        <td>@s.SaleDate.ToLocalTime().ToString("dd MMM yyyy")</td>
+                        <td>@string.Join(", ", s.SaleDetails.Select(d => $"{d.Product?.Name} x{d.Quantity}"))</td>
+                        <td class="fw-bold text-success">₹@s.GrandTotal.ToString("N2")</td>
+                        <td>
+                            @if (s.Invoice != null)
+                            {
+                                <a asp-action="Invoice" asp-route-id="@s.Invoice.InvoiceId" class="btn btn-sm btn-outline-primary">View Invoice</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

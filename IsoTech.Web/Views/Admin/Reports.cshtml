@@ -1,0 +1,131 @@
+@model IsoTech.Web.ViewModels.SalesReportViewModel
+@{
+    ViewData["Title"] = "Sales & GST Reports";
+}
+<partial name="_DashboardNav" />
+
+<div class="container pb-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 no-print">
+        <h4 class="fw-bold mb-0" style="color:var(--iso-navy);">IsoTech Sales &amp; GST Reports</h4>
+        <div class="d-flex gap-2">
+            <button type="button" onclick="exportReportCsv()" class="btn btn-outline-success btn-sm rounded-pill px-3"><i class="bi bi-filetype-csv me-1"></i>Export CSV</button>
+            <button type="button" onclick="window.print()" class="btn btn-outline-dark btn-sm rounded-pill px-3"><i class="bi bi-printer me-1"></i>Print Report</button>
+        </div>
+    </div>
+
+    <form method="get" class="bg-white border rounded-4 p-3 shadow-sm mb-4 no-print">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Period</label>
+                <select name="period" class="form-select form-select-sm">
+                    <option value="Daily" selected="@(Model.Period == "Daily")">Daily</option>
+                    <option value="Weekly" selected="@(Model.Period == "Weekly")">Weekly</option>
+                    <option value="Monthly" selected="@(Model.Period == "Monthly")">Monthly</option>
+                    <option value="Yearly" selected="@(Model.Period == "Yearly")">Yearly</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Start Date</label>
+                <input type="date" name="startDate" value="@Model.StartDate.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">End Date</label>
+                <input type="date" name="endDate" value="@Model.EndDate.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Search</label>
+                <input type="text" name="search" value="@Model.SearchQuery" class="form-control form-control-sm" placeholder="Invoice / Customer" />
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn iso-btn-navy btn-sm w-100">Generate</button>
+            </div>
+        </div>
+    </form>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="bg-white border rounded-4 p-3 shadow-sm">
+                <div class="small text-muted">Total Orders</div>
+                <div class="fs-4 fw-bold">@Model.TotalOrders</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="bg-white border rounded-4 p-3 shadow-sm">
+                <div class="small text-muted">Total Revenue</div>
+                <div class="fs-4 fw-bold text-success">₹@Model.TotalRevenue.ToString("N2")</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="bg-white border rounded-4 p-3 shadow-sm">
+                <div class="small text-muted">Total GST Collected</div>
+                <div class="fs-4 fw-bold text-primary">₹@Model.TotalGST.ToString("N2")</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="bg-white border rounded-4 p-3 shadow-sm">
+                <div class="small text-muted">Total Discount</div>
+                <div class="fs-4 fw-bold text-warning">₹@Model.TotalDiscount.ToString("N2")</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="bg-white border rounded-4 p-3 shadow-sm table-responsive">
+                <h6 class="fw-bold mb-3">Sales Transaction History</h6>
+                <table class="table table-sm align-middle small mb-0" id="salesReportTable">
+                    <thead class="table-light">
+                        <tr><th>Invoice</th><th>Customer</th><th>Date</th><th>GST</th><th>Grand Total</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var s in Model.Transactions)
+                        {
+                            <tr>
+                                <td class="fw-bold">@(s.Invoice?.InvoiceNumber ?? s.SaleNumber)</td>
+                                <td>@s.Customer?.FullName</td>
+                                <td>@s.SaleDate.ToLocalTime().ToString("dd MMM yyyy")</td>
+                                <td>₹@s.TotalGSTAmount.ToString("N2")</td>
+                                <td class="fw-bold">₹@s.GrandTotal.ToString("N2")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="bg-white border rounded-4 p-3 shadow-sm table-responsive">
+                <h6 class="fw-bold mb-3">Product-Wise Sales</h6>
+                <table class="table table-sm align-middle small mb-0">
+                    <thead class="table-light"><tr><th>Product</th><th>Units</th><th>Revenue</th></tr></thead>
+                    <tbody>
+                        @foreach (var ps in Model.ProductWiseSales)
+                        {
+                            <tr>
+                                <td><span class="fw-bold">@ps.ProductName</span><div class="text-muted" style="font-size:11px;">@ps.Brand</div></td>
+                                <td>@ps.UnitsSold</td>
+                                <td class="fw-bold">₹@ps.Revenue.ToString("N0")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function exportReportCsv() {
+            const table = document.getElementById('salesReportTable');
+            if (!table) return;
+            const rows = Array.from(table.querySelectorAll('tr')).map(tr =>
+                Array.from(tr.querySelectorAll('th,td')).map(td => '"' + td.innerText.replace(/"/g, '""').trim() + '"').join(',')
+            );
+            const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'IsoTech_Sales_Report.csv';
+            link.click();
+        }
+    </script>
+}

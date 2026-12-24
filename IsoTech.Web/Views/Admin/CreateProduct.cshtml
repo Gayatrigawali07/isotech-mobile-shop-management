@@ -1,0 +1,115 @@
+@model IsoTech.Web.Models.Product
+@{
+    bool isEdit = Model.ProductId > 0;
+    ViewData["Title"] = isEdit ? "Edit Product" : "Add Product";
+    var categories = ViewBag.Categories as List<IsoTech.Web.Models.Category> ?? new();
+    var suppliers = ViewBag.Suppliers as List<IsoTech.Web.Models.Supplier> ?? new();
+}
+<partial name="_DashboardNav" />
+
+<div class="container pb-5">
+    <div class="bg-white border rounded-4 p-4 shadow-sm mx-auto" style="max-width:850px;">
+        <h4 class="fw-bold mb-4" style="color:var(--iso-navy);">@ViewData["Title"]</h4>
+        <form asp-action="@(isEdit ? "EditProduct" : "CreateProduct")" method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="ProductId" />
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger small"></div>
+
+            <div class="row g-3">
+                <div class="col-md-8">
+                    <label asp-for="Name" class="form-label small fw-semibold"></label>
+                    <input asp-for="Name" class="form-control" required />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="SKU" class="form-label small fw-semibold"></label>
+                    <input asp-for="SKU" class="form-control" required />
+                    <span asp-validation-for="SKU" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Brand" class="form-label small fw-semibold"></label>
+                    <input asp-for="Brand" class="form-control" required />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Model" class="form-label small fw-semibold"></label>
+                    <input asp-for="Model" class="form-control" required />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="CategoryId" class="form-label small fw-semibold">Category</label>
+                    <select asp-for="CategoryId" class="form-select" required>
+                        @foreach (var c in categories)
+                        {
+                            <option value="@c.CategoryId">@c.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="SupplierId" class="form-label small fw-semibold">Supplier</label>
+                    <select asp-for="SupplierId" class="form-select">
+                        <option value="">-- Select Supplier --</option>
+                        @foreach (var s in suppliers)
+                        {
+                            <option value="@s.SupplierId">@s.CompanyName</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="SectionTag" class="form-label small fw-semibold">Homepage Section</label>
+                    <select asp-for="SectionTag" class="form-select">
+                        <option value="BestSeller">Best Sellers This Week</option>
+                        <option value="FeaturedSmartphone">Featured Smartphones</option>
+                        <option value="SmartwatchAudio">Smartwatches &amp; Audio</option>
+                        <option value="AccessoryCharger">Mobile Accessories &amp; Chargers</option>
+                        <option value="General">General Catalog</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="AvailableQuantity" class="form-label small fw-semibold">Available Stock</label>
+                    <input asp-for="AvailableQuantity" type="number" class="form-control" required />
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="PurchasePrice" class="form-label small fw-semibold">Purchase Price (₹)</label>
+                    <input asp-for="PurchasePrice" type="number" step="0.01" class="form-control" required />
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="OriginalPrice" class="form-label small fw-semibold">MRP / Original (₹)</label>
+                    <input asp-for="OriginalPrice" type="number" step="0.01" class="form-control" required />
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="SellingPrice" class="form-label small fw-semibold">Selling Price (₹)</label>
+                    <input asp-for="SellingPrice" type="number" step="0.01" class="form-control" required />
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="MinimumStockLevel" class="form-label small fw-semibold">Min Stock Alert</label>
+                    <input asp-for="MinimumStockLevel" type="number" class="form-control" />
+                </div>
+                <div class="col-12">
+                    <label asp-for="ShortDescription" class="form-label small fw-semibold"></label>
+                    <input asp-for="ShortDescription" class="form-control" required />
+                </div>
+                <div class="col-12">
+                    <label asp-for="Description" class="form-label small fw-semibold"></label>
+                    <textarea asp-for="Description" rows="3" class="form-control"></textarea>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Upload Product Image</label>
+                    <input type="file" name="imageFile" accept="image/*" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="ImageUrl" class="form-label small fw-semibold">Or Image Path / URL</label>
+                    <input asp-for="ImageUrl" class="form-control" placeholder="/images/products/..." />
+                </div>
+                <div class="col-12">
+                    <div class="form-check form-switch">
+                        <input asp-for="IsActive" class="form-check-input" />
+                        <label asp-for="IsActive" class="form-check-label small">Active on Storefront</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn iso-btn-navy px-4">Save Product</button>
+                <a asp-action="Products" class="btn btn-outline-secondary rounded-pill px-4">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>

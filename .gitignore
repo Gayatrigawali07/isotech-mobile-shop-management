@@ -1,0 +1,57 @@
+# Visual Studio & IDE
+.vs/
+*.suo
+*.user
+*.csproj.user
+*.userosscache
+*.sln.docstates
+.vscode/*
+!.vscode/extensions.json
+
+# .NET Build Outputs & Cache
+bin/
+obj/
+out/
+Debug/
+Release/
+*.dll
+*.exe
+*.pdb
+*.nupkg
+*.snupkg
+*.cache
+TestResults/
+
+# Node / Frontend Caches
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment & Local Secrets
+.env
+.env.*
+appsettings.*.local.json
+secrets.json
+
+# Local Database Backups
+*.bak
+*.mdf
+*.ldf
+
+# Generated Documentation Exports (PDF & HTML)
+Documentation/*.pdf
+Documentation/*.html
+
+# Logs & Temporary Files
+*.log
+*.tmp
+*.temp
+*.swp
+*~
+
+# OS Files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store

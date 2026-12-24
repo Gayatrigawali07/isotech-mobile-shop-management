@@ -1,0 +1,48 @@
+@model List<IsoTech.Web.Models.Customer>
+@{
+    ViewData["Title"] = "Manage Customers";
+}
+<partial name="_DashboardNav" />
+
+<div class="container pb-5">
+    <h4 class="fw-bold mb-3" style="color:var(--iso-navy);">Customer Records &amp; Purchase History</h4>
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="bg-white border rounded-4 p-4 shadow-sm">
+                <h6 class="fw-bold mb-3">Add Customer</h6>
+                <form asp-action="CreateCustomer" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-2"><input name="FullName" class="form-control form-control-sm" placeholder="Full Name" required /></div>
+                    <div class="mb-2"><input name="Phone" class="form-control form-control-sm" placeholder="Phone Number" required /></div>
+                    <div class="mb-2"><input name="Email" type="email" class="form-control form-control-sm" placeholder="Email" /></div>
+                    <div class="mb-2"><input name="Address" class="form-control form-control-sm" placeholder="Address" /></div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-6"><input name="City" class="form-control form-control-sm" placeholder="City" /></div>
+                        <div class="col-6"><input name="State" value="Maharashtra" class="form-control form-control-sm" placeholder="State" /></div>
+                    </div>
+                    <div class="mb-3"><input name="GSTIN" class="form-control form-control-sm" placeholder="Customer GSTIN (optional)" /></div>
+                    <button type="submit" class="btn iso-btn-navy btn-sm w-100">Add Customer</button>
+                </form>
+            </div>
+        </div>
+        <div class="col-lg-8">
+            <div class="bg-white border rounded-4 p-3 shadow-sm table-responsive">
+                <table class="table table-sm align-middle small mb-0">
+                    <thead class="table-light"><tr><th>Name</th><th>Phone</th><th>City / State</th><th>Orders</th><th>History</th></tr></thead>
+                    <tbody>
+                        @foreach (var c in Model)
+                        {
+                            <tr>
+                                <td class="fw-bold">@c.FullName<div class="text-muted">@c.Email</div></td>
+                                <td>@c.Phone</td>
+                                <td>@c.City, @c.State</td>
+                                <td><span class="badge bg-primary-subtle text-primary">@c.Sales.Count</span></td>
+                                <td><a asp-action="CustomerHistory" asp-route-id="@c.CustomerId" class="btn btn-sm btn-outline-primary">View History</a></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

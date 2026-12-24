@@ -1,0 +1,131 @@
+@model IsoTech.Web.ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "Login / Staff Portal";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="row g-0">
+                    <!-- Left Navy Branding Panel -->
+                    <div class="col-md-5 d-none d-md-flex flex-column justify-content-between p-4 text-white"
+                         style="background: linear-gradient(160deg, #0f253c 0%, #1B3A66 100%);">
+                        <div>
+                            <div class="d-inline-flex align-items-center bg-white px-3 py-2 rounded-3 mb-4 shadow-sm">
+                                <partial name="_IsoTechLogo" />
+                            </div>
+                            <h4 class="fw-bold mb-2">Smart Retail Management</h4>
+                            <p class="small text-white-50 mb-4">
+                                Unified Role-Based Portal for Admin, Inventory Manager, and Billing Staff operations.
+                            </p>
+                        </div>
+                        <div class="text-center my-2">
+                            <img src="~/images/hero-showcase.jpg" alt="IsoTech Devices" class="img-fluid rounded-4 shadow" style="max-height:190px;object-fit:cover;" />
+                        </div>
+                        <div class="small text-white-50 mt-3">
+                            <i class="bi bi-shield-lock text-warning me-1"></i> Protected by BCrypt &amp; Role-Based Access Control
+                        </div>
+                    </div>
+
+                    <!-- Right Login Form Card -->
+                    <div class="col-md-7 bg-white p-4 p-lg-5">
+                        <h4 class="fw-bold mb-1" style="color:#102a43;">Sign In to IsoTech</h4>
+                        <p class="text-muted small mb-4">Enter your staff credentials or customer account</p>
+
+                        <div id="lockoutBanner" class="alert alert-warning small d-none">
+                            <i class="bi bi-clock-history me-1"></i> Too many failed attempts. Please wait <span id="lockTimer">30</span>s before retrying.
+                        </div>
+
+                        <form asp-action="Login" method="post" id="isoLoginForm">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" asp-for="ReturnUrl" />
+                            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+                            <div class="mb-3">
+                                <label asp-for="UsernameOrEmail" class="form-label fw-semibold small">Email or Username</label>
+                                <input asp-for="UsernameOrEmail" class="form-control rounded-3" placeholder="e.g. admin@isotech.in" required />
+                                <span asp-validation-for="UsernameOrEmail" class="text-danger small"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Password" class="form-label fw-semibold small">Password</label>
+                                <div class="input-group">
+                                    <input asp-for="Password" type="password" id="loginPasswordInput" class="form-control rounded-start-3" placeholder="Enter password" required />
+                                    <button type="button" class="btn btn-outline-secondary rounded-end-3" id="togglePwdBtn" title="Show/Hide Password">
+                                        <i class="bi bi-eye" id="togglePwdIcon"></i>
+                                    </button>
+                                </div>
+                                <span asp-validation-for="Password" class="text-danger small"></span>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <div class="form-check">
+                                    <input asp-for="RememberMe" class="form-check-input" />
+                                    <label asp-for="RememberMe" class="form-check-label small">Remember me</label>
+                                </div>
+                                <a asp-action="Register" class="small fw-semibold text-decoration-none">Create Account</a>
+                            </div>
+
+                            <button type="submit" id="loginSubmitBtn" class="btn iso-btn-navy w-100 py-2">
+                                <i class="bi bi-box-arrow-in-right me-1"></i> Login
+                            </button>
+                        </form>
+
+                        <div class="bg-light border rounded-3 p-3 mt-4 small text-muted">
+                            <i class="bi bi-shield-check text-primary me-1"></i>
+                            Authorized staff members can sign in using their assigned store credentials.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const pwdInput = document.getElementById('loginPasswordInput');
+        const toggleBtn = document.getElementById('togglePwdBtn');
+        const toggleIcon = document.getElementById('togglePwdIcon');
+        if (toggleBtn && pwdInput) {
+            toggleBtn.addEventListener('click', () => {
+                const isPwd = pwdInput.type === 'password';
+                pwdInput.type = isPwd ? 'text' : 'password';
+                toggleIcon.className = isPwd ? 'bi bi-eye-slash' : 'bi bi-eye';
+            });
+        }
+
+        // Track failed attempts in sessionStorage (lock for 30s after 5 failures)
+        const hasError = document.querySelector('.validation-summary-errors li');
+        if (hasError) {
+            if (pwdInput) pwdInput.value = '';
+            let fails = parseInt(sessionStorage.getItem('isoLoginFails') || '0') + 1;
+            sessionStorage.setItem('isoLoginFails', fails.toString());
+            if (fails >= 5) {
+                const lockUntil = Date.now() + 30000;
+                sessionStorage.setItem('isoLockUntil', lockUntil.toString());
+                sessionStorage.setItem('isoLoginFails', '0');
+            }
+        }
+        const lockUntil = parseInt(sessionStorage.getItem('isoLockUntil') || '0');
+        if (lockUntil > Date.now()) {
+            const banner = document.getElementById('lockoutBanner');
+            const timerSpan = document.getElementById('lockTimer');
+            const submitBtn = document.getElementById('loginSubmitBtn');
+            banner.classList.remove('d-none');
+            submitBtn.disabled = true;
+            const iv = setInterval(() => {
+                const left = Math.ceil((lockUntil - Date.now()) / 1000);
+                if (left <= 0) {
+                    clearInterval(iv);
+                    banner.classList.add('d-none');
+                    submitBtn.disabled = false;
+                    sessionStorage.removeItem('isoLockUntil');
+                } else {
+                    timerSpan.textContent = left;
+                }
+            }, 500);
+        }
+    </script>
+}

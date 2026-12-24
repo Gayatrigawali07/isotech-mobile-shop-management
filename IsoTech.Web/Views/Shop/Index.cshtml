@@ -1,0 +1,85 @@
+@model IsoTech.Web.ViewModels.ShopFilterViewModel
+@{
+    ViewData["Title"] = "Shop All Products";
+    ViewData["WishlistIds"] = Model.WishlistProductIds;
+}
+
+<div class="container py-4">
+    <div class="row g-4">
+        <div class="col-lg-3">
+            <div class="bg-white border rounded-4 p-3 shadow-sm">
+                <h6 class="fw-bold mb-3" style="color:var(--iso-navy);">Filter Products</h6>
+                <form asp-action="Index" method="get">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Search</label>
+                        <input type="text" name="q" value="@Model.Query" class="form-control form-control-sm" placeholder="Phone, brand, model..." />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Category</label>
+                        <select name="category" class="form-select form-select-sm">
+                            <option value="">All Categories</option>
+                            @foreach (var c in Model.Categories)
+                            {
+                                <option value="@c.Slug" selected="@(Model.CategorySlug == c.Slug)">@c.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Brand</label>
+                        <select name="brand" class="form-select form-select-sm">
+                            <option value="">All Brands</option>
+                            @foreach (var b in Model.Brands)
+                            {
+                                <option value="@b" selected="@(Model.Brand == b)">@b</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Sort By</label>
+                        <select name="sort" class="form-select form-select-sm">
+                            <option value="">Featured</option>
+                            <option value="price_asc" selected="@(Model.SortBy == "price_asc")">Price: Low to High</option>
+                            <option value="price_desc" selected="@(Model.SortBy == "price_desc")">Price: High to Low</option>
+                            <option value="discount" selected="@(Model.SortBy == "discount")">Highest Discount</option>
+                        </select>
+                    </div>
+                    <div class="form-check mb-3">
+                        <input type="checkbox" name="deals" value="true" checked="@Model.DealsOnly" class="form-check-input" id="dealsOnlyChk" />
+                        <label class="form-check-label small" for="dealsOnlyChk">Deals &amp; Discounts Only</label>
+                    </div>
+                    <button type="submit" class="btn iso-btn-navy w-100 btn-sm">Apply Filters</button>
+                    <a asp-action="Index" class="btn btn-link btn-sm w-100 text-muted mt-1">Reset</a>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="fw-bold mb-0" style="color:var(--iso-navy);">
+                    @(string.IsNullOrWhiteSpace(Model.CategorySlug) ? "All IsoTech Products" : Model.Categories.FirstOrDefault(c => c.Slug == Model.CategorySlug)?.Name ?? "Products")
+                </h4>
+                <span class="badge bg-white text-dark border px-3 py-2 rounded-pill">@Model.Products.Count items found</span>
+            </div>
+
+            @if (!Model.Products.Any())
+            {
+                <div class="bg-white border rounded-4 p-5 text-center">
+                    <i class="bi bi-search fs-1 text-muted"></i>
+                    <h5 class="mt-3">No matching products found</h5>
+                    <a asp-action="Index" class="btn iso-btn-navy mt-2">View All Products</a>
+                </div>
+            }
+            else
+            {
+                <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3">
+                    @foreach (var product in Model.Products)
+                    {
+                        <div class="col">
+                            <partial name="_ProductCard" model="product" view-data="ViewData" />
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>

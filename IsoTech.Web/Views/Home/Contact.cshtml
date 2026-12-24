@@ -1,0 +1,40 @@
+@model IsoTech.Web.Models.ContactMessage
+@{
+    ViewData["Title"] = "Contact Support";
+}
+<div class="container py-5">
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="bg-white border rounded-4 p-4 shadow-sm h-100">
+                <h3 class="fw-bold mb-3" style="color:var(--iso-navy);">Visit IsoTech Flagship Store</h3>
+                <p class="text-muted small">Have questions about a smartphone, warranty, or bulk order? Reach out to our team.</p>
+                <p class="mb-2"><i class="bi bi-geo-alt text-primary me-2"></i><strong>Address:</strong> FC Road, Shivajinagar, Pune - 411004</p>
+                <p class="mb-2"><i class="bi bi-telephone text-primary me-2"></i><strong>Phone:</strong> +91 98765 43210</p>
+                <p class="mb-2"><i class="bi bi-envelope text-primary me-2"></i><strong>Email:</strong> support@isotech.in</p>
+                <p class="mb-0"><i class="bi bi-clock text-primary me-2"></i><strong>Hours:</strong> Mon&ndash;Sun, 10:00 AM &ndash; 9:30 PM</p>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="bg-white border rounded-4 p-4 shadow-sm h-100">
+                <h5 class="fw-bold mb-3" style="color:var(--iso-navy);">Send a Message</h5>
+                <form asp-controller="Home" asp-action="Contact" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+                    <div class="mb-3">
+                        <input asp-for="FullName" class="form-control" placeholder="Your Name" required />
+                        <span asp-validation-for="FullName" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <input asp-for="Email" type="email" class="form-control" placeholder="Email Address" required />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <textarea asp-for="Message" class="form-control" rows="3" placeholder="How can we help?" required></textarea>
+                        <span asp-validation-for="Message" class="text-danger small"></span>
+                    </div>
+                    <button type="submit" class="btn iso-btn-navy">Send Message</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

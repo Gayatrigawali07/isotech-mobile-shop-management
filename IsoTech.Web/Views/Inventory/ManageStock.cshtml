@@ -1,0 +1,65 @@
+@model List<IsoTech.Web.Models.Product>
+@{
+    ViewData["Title"] = "Manage Stock";
+}
+<partial name="_DashboardNav" />
+
+<div class="container pb-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold mb-0" style="color:var(--iso-navy);">Stock In / Stock Out &amp; Minimum Levels</h4>
+        <form method="get" class="d-flex gap-1">
+            <input type="text" name="q" value="@ViewBag.Query" class="form-control form-control-sm" placeholder="Search SKU or name..." />
+            <button type="submit" class="btn btn-sm btn-outline-secondary">Search</button>
+        </form>
+    </div>
+
+    <div class="bg-white border rounded-4 p-3 shadow-sm table-responsive">
+        <table class="table align-middle small mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Product</th>
+                    <th>Current Stock</th>
+                    <th>Min Alert Level</th>
+                    <th>Stock In / Out Adjustment</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="fw-bold">@p.Name</div>
+                            <div class="text-muted">@p.Brand | @p.SKU</div>
+                        </td>
+                        <td>
+                            <span class="badge @(p.AvailableQuantity <= p.MinimumStockLevel ? "bg-danger" : "bg-success") fs-6">@p.AvailableQuantity</span>
+                        </td>
+                        <td>
+                            <form asp-action="UpdateMinimumStock" method="post" class="d-flex gap-1" style="max-width:140px;">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="productId" value="@p.ProductId" />
+                                <input type="number" name="minimumStockLevel" value="@p.MinimumStockLevel" min="0" class="form-control form-control-sm" />
+                                <button type="submit" class="btn btn-sm btn-outline-secondary">Set</button>
+                            </form>
+                        </td>
+                        <td>
+                            <form asp-action="AdjustStock" method="post" class="d-flex flex-wrap gap-1 align-items-center">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="productId" value="@p.ProductId" />
+                                <select name="transactionType" class="form-select form-select-sm" style="width:110px;">
+                                    <option value="StockIn">Stock In</option>
+                                    <option value="StockOut">Stock Out</option>
+                                    <option value="Adjustment">Set Exact</option>
+                                </select>
+                                <input type="number" name="quantity" min="1" value="5" class="form-control form-control-sm" style="width:70px;" required />
+                                <input type="number" name="unitCost" step="0.01" value="@p.PurchasePrice" class="form-control form-control-sm" style="width:95px;" placeholder="Cost" />
+                                <input type="text" name="note" class="form-control form-control-sm" style="width:140px;" placeholder="Note / Ref" />
+                                <button type="submit" class="btn btn-sm iso-btn-navy">Update</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

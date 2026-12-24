@@ -1,0 +1,111 @@
+@model IsoTech.Web.ViewModels.CheckoutViewModel
+@{
+    ViewData["Title"] = "Checkout";
+    decimal subtotal = Model.CartItems.Sum(c => c.LineTotal);
+    decimal gstAmount = Math.Round(subtotal * ((Model.ActiveGST.CGSTRate + Model.ActiveGST.SGSTRate) / 100m), 2);
+    decimal grandTotal = subtotal + gstAmount;
+}
+
+<div class="container py-4">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+            <li class="breadcrumb-item"><a asp-controller="Shop" asp-action="Cart">Cart</a></li>
+            <li class="breadcrumb-item active">Checkout</li>
+        </ol>
+    </nav>
+
+    <h3 class="fw-bold mb-4" style="color:var(--iso-navy);">IsoTech Express Checkout</h3>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="bg-white border rounded-4 p-4 shadow-sm">
+                <h5 class="fw-bold mb-3" style="color:var(--iso-navy);">Delivery &amp; Billing Details</h5>
+                <form asp-action="Checkout" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger small"></div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="FullName" class="form-label small fw-semibold">Full Name</label>
+                            <input asp-for="FullName" class="form-control" placeholder="Enter full name" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Phone" class="form-label small fw-semibold">Mobile Number</label>
+                            <input asp-for="Phone" class="form-control" placeholder="+91 98765 43210" required />
+                        </div>
+                        <div class="col-md-12">
+                            <label asp-for="Email" class="form-label small fw-semibold">Email Address (for Invoice)</label>
+                            <input asp-for="Email" type="email" class="form-control" placeholder="you@example.com" />
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Address" class="form-label small fw-semibold">Street Address</label>
+                            <input asp-for="Address" class="form-control" placeholder="House/Flat, Street, Area" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="City" class="form-label small fw-semibold">City</label>
+                            <input asp-for="City" class="form-control" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="State" class="form-label small fw-semibold">State</label>
+                            <input asp-for="State" class="form-control" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="PaymentMethod" class="form-label small fw-semibold">Payment Method</label>
+                            <select asp-for="PaymentMethod" class="form-select">
+                                <option value="UPI">UPI (Pay on Delivery / Counter)</option>
+                                <option value="Cash">Cash on Delivery / Store Pickup</option>
+                                <option value="Card">Debit / Credit Card at Counter</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 d-flex align-items-end">
+                            <div class="form-check mb-2">
+                                <input asp-for="IsInterState" class="form-check-input" />
+                                <label asp-for="IsInterState" class="form-check-label small">Inter-State Order (IGST @Model.ActiveGST.IGSTRate%)</label>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Notes" class="form-label small fw-semibold">Order Notes (Optional)</label>
+                            <input asp-for="Notes" class="form-control" placeholder="Delivery instructions or store pickup note" />
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <button type="submit" class="btn iso-btn-navy px-5 py-2">
+                            <i class="bi bi-shield-check me-1"></i> Place Order &amp; Generate Invoice
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="bg-white border rounded-4 p-4 shadow-sm">
+                <h5 class="fw-bold mb-3" style="color:var(--iso-navy);">Order Summary (@Model.CartItems.Sum(c => c.Quantity) items)</h5>
+                <div class="list-group list-group-flush mb-3">
+                    @foreach (var item in Model.CartItems)
+                    {
+                        <div class="list-group-item px-0 d-flex justify-content-between align-items-center small">
+                            <div class="d-flex align-items-center gap-2">
+                                <img src="@item.ImageUrl" alt="@item.ProductName" class="rounded-2" style="width:42px;height:42px;object-fit:cover;" />
+                                <div>
+                                    <div class="fw-semibold">@item.ProductName</div>
+                                    <div class="text-muted">Qty: @item.Quantity</div>
+                                </div>
+                            </div>
+                            <span class="fw-bold">₹@item.LineTotal.ToString("N0")</span>
+                        </div>
+                    }
+                </div>
+                <div class="d-flex justify-content-between small mb-2"><span>Subtotal</span><span class="fw-bold">₹@subtotal.ToString("N2")</span></div>
+                <div class="d-flex justify-content-between small mb-2"><span>Estimated GST (@(Model.ActiveGST.CGSTRate + Model.ActiveGST.SGSTRate)%)</span><span>₹@gstAmount.ToString("N2")</span></div>
+                <div class="d-flex justify-content-between small mb-3"><span>Shipping</span><span class="text-success fw-semibold">FREE</span></div>
+                <hr />
+                <div class="d-flex justify-content-between fs-5 fw-bold">
+                    <span>Total Payable</span>
+                    <span>₹@grandTotal.ToString("N2")</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
